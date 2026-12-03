@@ -124,7 +124,7 @@ func (d dir) LedgerList(_ context.Context, kind, today, afterDue string, after i
 		return model.PlanVersion{}, false
 	}
 	live := func(s model.Subscription) bool {
-		return s.State != model.SubCancelled && !(s.CancelAtPeriodEnd && s.PaidThrough < today)
+		return s.State != model.SubCancelled && (!s.CancelAtPeriodEnd || s.PaidThrough >= today)
 	}
 	var rows []sortRow
 	switch kind {
@@ -137,7 +137,7 @@ func (d dir) LedgerList(_ context.Context, kind, today, afterDue string, after i
 		}
 	case "charges_to_raise":
 		for t, s := range subs {
-			if s.State == model.SubActive && s.Cycle != model.CycleNone && !(s.CancelAtPeriodEnd && next[t] > s.PaidThrough) && next[t] <= addDays(today, 7) {
+			if s.State == model.SubActive && s.Cycle != model.CycleNone && (!s.CancelAtPeriodEnd || next[t] <= s.PaidThrough) && next[t] <= addDays(today, 7) {
 				amt := s.AgreedPaise + addonsPaise(s)
 				rows = append(rows, sortRow{model.LedgerRow{OrganisationID: t, OrganisationName: name(t), SubjectID: s.ID, DueDate: next[t], AmountP: &amt}, next[t]})
 			}

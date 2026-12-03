@@ -37,7 +37,7 @@ func datePtr(s string) *openapi_types.Date {
 	return &d
 }
 
-func dayStr(d openapi_types.Date) string { return d.Time.Format(dayLayout) }
+func dayStr(d openapi_types.Date) string { return d.Format(dayLayout) }
 
 func strPtr(s string) *string {
 	if s == "" {
