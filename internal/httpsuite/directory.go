@@ -177,14 +177,13 @@ func Audit(t *testing.T, mk Factory) {
 		if last := prows[len(prows)-1]; last.ActionKey != "vendor.organisation.created" || last.Outcome != "ok" || last.TargetID != c.Org.String() || last.TokenType != "vendor" {
 			t.Fatalf("platform rows: %+v", prows)
 		}
-		rows := g.AuditLog(t, c.Org)
 		path := "/internal/v1/vendor/organisations/" + c.Org.String() + "/tax-registrations/" + c.Reg.String() + "/verification"
 		want(t, g.Call(t, "PUT", path, g.Vendor(), obj{"method": "other"}), 422, "validation") // handler error: no row
 		if n := len(g.AuditLog(t, c.Org)); n != 0 {
 			t.Fatalf("a failed action must leave no row, rows: %d", n)
 		}
 		want(t, g.Call(t, "PUT", path, g.Vendor(), obj{"method": "certificate_seen"}), 200, "")
-		rows = g.AuditLog(t, c.Org)
+		rows := g.AuditLog(t, c.Org)
 		if len(rows) != 1 || rows[0].ActionKey != "vendor.registration.verified" || rows[0].TargetID != c.Reg.String() {
 			t.Fatalf("verification rows: %+v", rows)
 		}
